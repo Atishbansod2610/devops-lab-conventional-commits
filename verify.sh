@@ -35,7 +35,8 @@ info "seeded history (breaking change) gives 2.0.0"     test "$(./next-version.s
 info "one fix gives 1.0.1"                              test "$(bump 'fix: x')" = 1.0.1
 info "a feature and a fix give 1.1.0"                   test "$(bump 'fix: x' 'feat: y')" = 1.1.0
 info "a BREAKING CHANGE footer gives 2.0.0"             test "$(bump $'feat: y\n\nBREAKING CHANGE: removes /v1')" = 2.0.0
-info "only docs and chore commits give 1.0.0 (no release needed)" test "$(bump 'docs: x' 'chore: y')" = 1.0.0
+# the starter also prints 1.0.0 here, so this one says yes only once your script handles a feature (TODO 3)
+info "only docs and chore commits give 1.0.0 (no release needed)" bash -c '[ "$1" = 1.1.0 ] && [ "$2" = 1.0.0 ]' _ "$(bump 'fix: x' 'feat: y')" "$(bump 'docs: x' 'chore: y')"
 
 echo "== Cleaning up the history =="
 check "branch 'cleaned' exists in the sandbox"           git -C "$SB" rev-parse --verify -q cleaned

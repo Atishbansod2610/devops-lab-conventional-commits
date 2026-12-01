@@ -345,7 +345,7 @@ Same number of commits, same changes, better messages, and new hashes for the re
 
 ## Part 6 - Prove it
 
-<p align="center"><img src="assets/gifs/verify.gif?v=a4ff03f7" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED"></p>
+<p align="center"><img src="assets/gifs/verify.gif?v=59200333" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED"></p>
 
 From the lab folder, after Part 5 (the sandbox must be on the `cleaned` branch, where you left it):
 
