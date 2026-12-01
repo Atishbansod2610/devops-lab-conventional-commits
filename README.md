@@ -20,37 +20,38 @@
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
+**In short:** a messy Git history makes release notes impossible to write. You switch on a ready-made script that refuses bad commit messages, generate release notes from the history with another ready-made script, and clean up two bad commits yourself.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| a Clippy repository whose history has messages like `wip` and `fix stuff` | a hook that refuses bad messages, release notes that write themselves, a cleaned-up branch, and a green `verify.txt` |
+
 ## 🎬 The situation
 
 <p align="center"><img src="assets/gifs/situation.gif?v=65aae16a" width="300" alt="Commit messages becoming a changelog and a version number"></p>
 
+Every release, someone reads 200 commits by hand to write the release notes, and still nobody can say whether the release is a patch, a minor or a major. The notes the product owner sees look like this:
+
 ```text
-## Release notes - Clippy, next release
-
-(this is the page the product owner opens on Monday)
-
  - wip
  - fix stuff
  - update
- - update
  - asdf
- - ... 195 more lines like these
 ```
 
-*"What exactly changed since the last release? A patch, a minor or a major? Customers are asking."* Nobody can answer, and someone reads 200 commits by hand to write these notes, every release. Start at the end: the notes above are what you have, and what you want is a page that **writes itself**. To get there the history needs a **rule**, the release notes must be **generated from it**, and the version number must be **computed, not argued about**.
+The fix is a **rule** for commit messages, so that a computer can read the history and write the notes for you.
 
 > [!IMPORTANT]
 > **Your mission**
 > - Learn the Conventional Commits format by reading real history
-> - Block bad commit messages automatically with a **commit-msg hook**
-> - Write `changelog.sh` that builds release notes from commits since the last tag
-> - Write `next-version.sh` that decides the next semantic version
+> - Switch on a **commit-msg hook** that refuses bad commit messages, and watch it work
+> - Generate release notes from the history with `changelog.sh`
 > - Clean up a messy branch without losing a single commit
 
 **Time:** 90 min | **Cost:** free | **You need:** Git and bash in your Ubuntu environment
 
 > [!NOTE]
-> **New to scripts?** You will not write three programs from scratch. The repository already contains `hooks/commit-msg`, `changelog.sh` and `next-version.sh` with all the plumbing done and a worked example in each. Your job is the **rules**: the few lines marked `TODO`. Every part below explains exactly what those lines must do.
+> **No programming in this lab.** The three scripts (`hooks/commit-msg`, `changelog.sh` and `next-version.sh`) are **ready**. You switch them on, run them and read what they do. Inside them you will see patterns like `^fix(\([a-z0-9-]+\))?: ` (called *regular expressions*). You do not need to understand them: each one has a comment that says in plain words what it matches.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -129,49 +130,27 @@ cd ../..
 1. Which commits follow the pattern `type(scope): subject`? Which do not?
 2. Write down, for **each** unreleased commit, what kind of change you think it is (new feature, bug fix, docs, chore...) and whether a customer would notice it.
 3. Which one would break existing users of the API? How could you tell from its message?
-4. Read the Conventional Commits rules in the lesson or at `conventionalcommits.org`. In one sentence each: what do `feat`, `fix`, `!` and a `BREAKING CHANGE:` footer mean for the version number?
+4. Use the version table in "Before you start": in one sentence each, what do `feat`, `fix` and `!` mean for the version number?
 
 > [!NOTE]
-> **Predict** If you released today, which version would it be: 1.2.1, 1.3.0 or 2.0.0? Write your prediction. You will check it with your own script later.
+> **Predict** If you released today, which version would it be: 1.2.1, 1.3.0 or 2.0.0? Write your prediction. The optional Part 4 shows the answer.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
-## Part 2 - Build the gatekeeper: a commit-msg hook
+## Part 2 - Switch on the gatekeeper: a commit-msg hook
 
-A **hook** is a script Git runs by itself at a certain moment. Git runs `commit-msg` just before saving a commit, and gives it the path of a file that holds the message. If the script exits with an error, the commit is refused. That is how a team stops `fixed stuff` from ever entering the history.
+A **hook** is a script Git runs by itself at a certain moment. Git runs `commit-msg` just before saving a commit, and gives it the message. If the script says no, the commit is refused. That is how a team stops `fixed stuff` from ever entering the history.
 
-Open `hooks/commit-msg` in your editor. It reads the first line of the message and compares it with a **regular expression** (a "regex": a pattern that describes text). The pattern is built from pieces; two pieces are `TODO`.
+The hook is ready in `hooks/commit-msg`. Open it and read the comments: it takes the first line of the message and checks it has the shape `type(scope): subject` from the table in "Before you start".
 
-**Regex cheat sheet** (only what you need here):
-
-| Write | Matches |
-|-------|---------|
-| `abc` | exactly `abc` |
-| `[a-z0-9-]` | **one** character: a lowercase letter, a digit or a dash |
-| `+` after something | that something, **one or more** times: `[a-z]+` matches `api` |
-| `.` | any one character |
-| `{3,72}` after something | that something, 3 to 72 times: `.{3,72}` is "3 to 72 characters of anything" |
-| `?` after a group | the group is optional |
-| `\(` and `\)` | a real bracket character (a plain `(` means "start of a group") |
-| `^` and `$` | the start and the end of the line |
-
-**TODO 1, the scope:** a real opening bracket, one or more lowercase letters, digits or dashes, a real closing bracket. **TODO 2, the subject:** 3 to 72 characters of anything. The rest of the hook (the types, the optional `!`, `: `, the error message) is done.
-
-<details>
-<summary>Show a hint for TODO 1</summary>
-
-Put three cheat-sheet rows next to each other: `\(` then `[a-z0-9-]+` then `\)`.
-
-</details>
-
-**Test it by hand** before you switch it on, with a message that must fail and one that must pass:
+**Try it by hand** first, from the lab folder, with a message that must fail and one that must pass:
 
 ```bash
 echo "fixed stuff" > /tmp/m && hooks/commit-msg /tmp/m; echo "exit code: $?"
 echo "fix(api): handle empty url" > /tmp/m && hooks/commit-msg /tmp/m; echo "exit code: $?"
 ```
 
-The first one should print:
+The first one prints:
 
 ```text
 Commit message rejected.
@@ -181,7 +160,10 @@ Commit message rejected.
 exit code: 1
 ```
 
-and the second only `exit code: 0` (0 means "success" for every program). Try a few more: `Feat: capital`, `feat:no space`, `fix(): empty scope`. All three must be rejected.
+and the second only `exit code: 0` (0 means "success" for every program).
+
+> [!NOTE]
+> **Predict** Before you try them: which of these will the hook accept? `Feat: capital`, `feat:no space`, `docs: fix typo`, `fix(): empty scope`. Write your guesses, then test each one the same way (change the text between the quotes).
 
 **Switch it on** in the sandbox repository only (`$PWD` is the folder you are in, so Git gets the full path of your `hooks` folder):
 
@@ -197,30 +179,22 @@ git -C sandbox/clippy config core.hooksPath "$PWD/hooks"
 > git -C sandbox/clippy commit --allow-empty -m "chore: try the hook"
 > ```
 >
-> The first is refused with your message, the second passes. Is the error message good enough for a tired colleague at 18:00? Improve it if you like (it is printed by the `echo ... >&2` lines: `>&2` sends a line to the error output).
+> The first is refused, the second passes. Is the error message clear enough for a tired colleague at 18:00?
 
 > [!NOTE]
-> **Think** A hook lives on one machine. How would a whole team get the same hook, and what would still let someone skip it (`--no-verify`)? What would you add on the server side?
+> **Think** A hook lives on one machine. How would a whole team get the same hook, and what would still let someone skip it (`--no-verify`)?
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
 ## Part 3 - Release notes without a human: changelog.sh
 
-Open `changelog.sh`. The plumbing is done: it finds the last tag by itself, reads the subject of every commit since, and has a helper `section TITLE REGEX` that prints the commits matching REGEX as a Markdown list, without the `type(scope):` prefix, and prints nothing when no commit matches. The **Features** section is written as the example:
-
-```bash
-section "Features" '^feat(\([a-z0-9-]+\))?: '
-```
-
-Read it with the cheat sheet: the line starts with `feat`, then an optional scope, then `: `. Your two TODOs: a **Bug Fixes** section (same idea, for `fix`) and a **BREAKING CHANGES** section (any type made of lowercase letters, an optional scope, and a `!` right before the colon). Remove the `#` in front of each TODO line when you fill it in, so it runs.
-
-Run it from the lab folder:
+`changelog.sh` is ready too. It finds the last tag by itself, reads every commit message since, and sorts them into sections by their type. Run it from the lab folder:
 
 ```bash
 ./changelog.sh
 ```
 
-When it is right you see:
+You see:
 
 ```text
 ## Changes since v1.2.0
@@ -236,40 +210,30 @@ When it is right you see:
 - handle empty url
 ```
 
-`docs`, `chore`, `wip` and `fix stuff` are not there: none of your patterns match them. Does it match what you wrote down in Part 1?
+Now open `changelog.sh` and find the three `section` lines near the end. Each has a comment above it that says which commits it collects.
+
+> [!NOTE]
+> **Think** `docs: update README`, `chore(deps): bump fastapi`, `wip` and `fix stuff` are not in the notes. Why is each one left out? Which two of them would be **lost** from the notes even though they may matter to a customer, and what does that tell you about writing good messages?
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
 ## Part 4 (optional) - The version number is a function: next-version.sh
 
 > [!TIP]
-> This part is optional. If your time is short, skip to Part 5: `verify.sh` shows the `next-version.sh` lines as `INFO`, and they never make it fail.
+> This part is optional and short. If your time is short, skip to Part 5.
 
-Open `next-version.sh`. It already splits the last tag into three numbers (`MA`, `MI`, `PA` for major, minor, patch) and reads the **full** message of every commit since (subject and body, `%B`, so a `BREAKING CHANGE:` line in a body counts). Then it checks the rules from "Before you start", most important first; the first one that matches wins. The **patch** rule is done as the example:
-
-```bash
-elif grep -qE '^fix(\(|:)' <<< "$msgs"; then
-  echo "$MA.$MI.$((PA+1))"
-```
-
-`grep -qE 'regex' <<< "$msgs"` is true when at least one line of the messages matches. `$((PA+1))` is bash arithmetic: the patch number plus one. Your TODOs:
-
-1. **Breaking**: replace `false` with a `grep` that finds a `!` before the colon **or** a line containing `BREAKING CHANGE:`. A regex says "this or that" with `(this|that)`.
-2. **Feature**: replace the second `false` with a `grep` that finds a line starting with `feat:` or `feat(`. (Copy the patch line and change one word.)
-3. **Minor version**: replace `echo "TODO"` with the new version: same major, minor plus one, patch back to 0.
-
-Run it:
+`next-version.sh` applies the version table from "Before you start" to the history: a breaking change means a new major version, a `feat` a new minor, only `fix` a new patch. Run it:
 
 ```bash
 ./next-version.sh
 ```
 
-For the seeded history it must print `2.0.0`.
+It prints `2.0.0`.
 
 > [!NOTE]
-> **Think** Check your Part 1 prediction. Was it right? Why does the breaking rule come first, before the feature rule?
+> **Think** Check your Part 1 prediction. Was it right? Open `next-version.sh` and read the comments: why does the breaking rule come before the feature rule?
 
-When it works, tag a release in the sandbox with the version your script printed:
+Then tag the release in the sandbox with the version the script printed:
 
 ```bash
 git -C sandbox/clippy tag -a v2.0.0 -m "Release 2.0.0"
@@ -336,8 +300,8 @@ Same number of commits, same changes, better messages, and new hashes for the re
 > | You see | It means | Do this |
 > |---------|----------|---------|
 > | `Permission denied` when you run a script | it is not executable | `chmod +x hooks/commit-msg changelog.sh next-version.sh` |
+> | a commit you expected to pass is refused | the hook found a small difference (a capital letter, no space after the colon) | read the `got:` line of the message and compare it with `expected:` |
 > | `No such file or directory` for `./verify.sh` or `./changelog.sh` | you are in the sandbox, not the lab folder | `cd ../..` |
-> | `syntax error near unexpected token` | a quote or bracket is missing in your line | compare it with the example line right above, character by character |
 > | the rebase stopped with `could not apply` or you are lost in it | | `git rebase --abort` puts the branch back as it was; start Step 2 again |
 > | a full-screen editor with `~` on the left (vim) | Git opened vim instead of nano | `Esc`, type `:q!`, `Enter`, and use the `-c core.editor=nano` command above |
 
@@ -345,15 +309,25 @@ Same number of commits, same changes, better messages, and new hashes for the re
 
 ## Part 6 - Prove it
 
-<p align="center"><img src="assets/gifs/verify.gif?v=59200333" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED"></p>
+<p align="center"><img src="assets/gifs/verify.gif?v=d4f745a7" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED"></p>
 
-From the lab folder, after Part 5 (the sandbox must be on the `cleaned` branch, where you left it):
+From the lab folder, after Part 5 (the sandbox must be on the `cleaned` branch, where you left it), run the checker and save its output in a file:
 
 ```bash
-./verify.sh
+./verify.sh | tee verify.txt
 ```
 
-It runs your hook against 15 valid and invalid messages, your scripts against the seeded history and against small throwaway repositories (only a fix, a feature, a `BREAKING CHANGE:` footer, only docs), and checks your `cleaned` branch. Each line starts with `PASS` or `FAIL`; a line like `FAIL  rejects: feat:no space` tells you exactly which message your hook got wrong. Keep going until it ends with **ALL CHECKS PASSED (25/25)**. The five `INFO` lines are about the optional Part 4.
+It tries the hook with 15 good and bad messages, runs the scripts, and checks your `cleaned` branch. Each line starts with `PASS` or `FAIL`. It must end with **ALL CHECKS PASSED (25/25)**. The `INFO` lines show what `next-version.sh` computes and never make it fail.
+
+If a `FAIL` line mentions `cleaned`, go back to Part 5. Then commit and push `verify.txt`:
+
+```bash
+git add verify.txt
+git commit -m "docs: verify output"
+git push
+```
+
+Your commit message follows the rule too.
 
 <!-- teardown:start (generated by labs.py, do not edit) -->
 ## Tear down (mandatory)
@@ -365,7 +339,7 @@ Leftovers keep doors open and pollute the next lab. Removing what you created is
 Do this **last**, after `verify.sh` is green and your files are pushed (once you tear down, the lab can no longer be verified).
 
 1. Run `./teardown.sh`. It deletes the `sandbox/` repository.
-2. Your `hooks/`, `changelog.sh` and `next-version.sh` live in this repository and stay.
+2. The scripts and `verify.txt` live in this repository and stay.
 
 Then run the proof:
 
@@ -381,7 +355,7 @@ It prints a list of checks and must end with **TEARDOWN VERIFIED**. If it report
 
 Commit and push these files to **your fork**, then submit the **URL of your fork**:
 
-- `hooks/commit-msg` and `changelog.sh` (and `next-version.sh` if you did the optional Part 4), with your TODOs filled in
+- `verify.txt`: the output of `./verify.sh`, ending with ALL CHECKS PASSED
 
 Open the **Actions** tab of your fork to see the Lab check. Your instructor reads your files and may ask you to explain any line.
 <!-- submission:end -->

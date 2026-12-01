@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# commit-msg hook: rejects commit messages that do not follow Conventional Commits.
-# Git runs it with ONE argument: the path of a file that holds the message being committed.
-# Exit code 0 = accept the commit. Any other exit code = reject it.
+# commit-msg hook: refuses commit messages that do not follow Conventional Commits.
+# This script is READY: you do not need to change it. Part 2 of the lab shows you how to switch it on and try it.
 #
-# Test it by hand (from the lab folder):
+# Git runs it with ONE argument: the path of a file that holds the message being committed.
+# Exit code 0 = accept the commit. Any other exit code = refuse it.
+#
+# Try it by hand (from the lab folder):
 #   echo "fixed stuff" > /tmp/m && hooks/commit-msg /tmp/m; echo "exit code: $?"
 
 msg_file="$1"
@@ -14,18 +16,13 @@ case "$first" in
   Merge\ *|Revert\ *) exit 0 ;;
 esac
 
-# The rule, built from small pieces. A regular expression ("regex") describes a pattern of text.
-# Read the regex cheat sheet in Part 2 of the lab, then replace each TODO.
-types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'   # done for you: one of these words
-
-# TODO 1: the optional scope, like (api) or (stats): an opening bracket, at least one lowercase
-#         letter, digit or dash, a closing bracket. Brackets must be written \( and \) in a regex.
-scope='TODO'
-
-# TODO 2: the subject after ": ": between 3 and 72 characters of anything.
-subject='TODO'
-
-# The whole line: start, a type, an optional scope, an optional !, a colon, ONE space, the subject, end.
+# The rule. It is a "regular expression": a pattern that describes text. You do not need to write one in this lab.
+# In plain words, this pattern says:
+#   a type (one of the words below), then an optional scope in brackets like (api),
+#   then an optional ! (a breaking change), then a colon and ONE space, then 3 to 72 characters of subject.
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+scope='\([a-z0-9-]+\)'      # (api), (stats), (user-login): lowercase letters, digits or dashes inside brackets
+subject='.{3,72}'           # anything, 3 to 72 characters long
 re="^($types)($scope)?!?: $subject\$"
 
 if [[ ! "$first" =~ $re ]]; then

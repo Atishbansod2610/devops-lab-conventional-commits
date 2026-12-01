@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks your hook and scripts. Run with: ./verify.sh
+# Checks the hook, the scripts and your cleaned branch. Run with: ./verify.sh
 set -uo pipefail
 cd "$(dirname "$0")"
 ROOT=$(pwd); SB="$ROOT/sandbox/clippy"
@@ -30,13 +30,12 @@ check "has a BREAKING section with the renamed fields"   bash -c "grep -qi 'brea
 check "leaves out chore, wip and unstructured commits"   bash -c "! grep -qE 'bump fastapi|^.*wip|fix stuff' <<< \"$out\""
 check "only contains commits since the last tag (not v1.0.0 era)" bash -c "! grep -q 'reject urls without scheme' <<< \"$out\""
 
-echo "== next-version.sh (optional, Part 4: INFO only, never a failure) =="
+echo "== next-version.sh (ready-made, shown for information: INFO lines never fail) =="
 info "seeded history (breaking change) gives 2.0.0"     test "$(./next-version.sh 2>/dev/null | tail -1 | tr -d '[:space:]')" = 2.0.0
 info "one fix gives 1.0.1"                              test "$(bump 'fix: x')" = 1.0.1
 info "a feature and a fix give 1.1.0"                   test "$(bump 'fix: x' 'feat: y')" = 1.1.0
 info "a BREAKING CHANGE footer gives 2.0.0"             test "$(bump $'feat: y\n\nBREAKING CHANGE: removes /v1')" = 2.0.0
-# the starter also prints 1.0.0 here, so this one says yes only once your script handles a feature (TODO 3)
-info "only docs and chore commits give 1.0.0 (no release needed)" bash -c '[ "$1" = 1.1.0 ] && [ "$2" = 1.0.0 ]' _ "$(bump 'fix: x' 'feat: y')" "$(bump 'docs: x' 'chore: y')"
+info "only docs and chore commits give 1.0.0 (no release needed)" test "$(bump 'docs: x' 'chore: y')" = 1.0.0
 
 echo "== Cleaning up the history =="
 check "branch 'cleaned' exists in the sandbox"           git -C "$SB" rev-parse --verify -q cleaned

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Prints a Markdown changelog of the commits since the last tag.
+# Prints Markdown release notes for the commits since the last tag.
+# This script is READY: you do not need to change it. Run it with ./changelog.sh (Part 3 of the lab).
 # Usage: ./changelog.sh [path to a repository]     (default: sandbox/clippy)
 set -euo pipefail
 repo="${1:-$(dirname "$0")/sandbox/clippy}"
 
-# Done for you: the last tag, and the subject line of every commit after it (one per line).
+# The last tag, and the subject line of every commit after it (one per line).
 last=$(git -C "$repo" describe --tags --abbrev=0)
 log=$(git -C "$repo" log "$last"..HEAD --format='%s')
 
-# Done for you: prints one section.
-#   $1 = the title, $2 = a regex that matches the commits that belong in it.
-# It keeps the matching lines, removes the "type(scope): " prefix, and prints them as a list.
-# A section with no matching commit is not printed at all.
+# section TITLE PATTERN: prints the commits whose subject matches PATTERN as a list under "### TITLE",
+# without the "type(scope): " prefix. A section with no matching commit is not printed at all.
 section() {
   local lines
   lines=$(grep -E "$2" <<< "$log" | sed -E 's/^[a-z]+(\([a-z0-9-]+\))?!?: //' || true)
@@ -25,14 +24,11 @@ section() {
 echo "## Changes since $last"
 echo
 
-# TODO 1: BREAKING CHANGES: any type, optional scope, and a ! right before the colon.
-#         Look at the Features line below and add the ! in the right place.
-# section "BREAKING CHANGES" 'TODO'
-
-# Example (done for you): feat, an optional scope, then ": " (no !, so breaking features are not listed twice).
+# Any type with a ! right before the colon, like  feat(stats)!: rename fields
+section "BREAKING CHANGES" '^[a-z]+(\([a-z0-9-]+\))?!: '
+# feat, an optional scope, then ": "   (no !, so a breaking feature is not listed twice)
 section "Features" '^feat(\([a-z0-9-]+\))?: '
+# fix, an optional scope, then ": "
+section "Bug Fixes" '^fix(\([a-z0-9-]+\))?: '
 
-# TODO 2: Bug Fixes: like Features, but for fix.
-# section "Bug Fixes" 'TODO'
-
-# docs, chore, wip and unstructured messages match none of the regexes above, so they are left out.
+# docs, chore, wip and unstructured messages match none of the patterns above, so they are left out.

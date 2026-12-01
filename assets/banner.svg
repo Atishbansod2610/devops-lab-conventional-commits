@@ -5,9 +5,9 @@
 <text x="48" y="64" font-size="14" letter-spacing="3" fill="#fb923c" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-weight="700">DEVOPS BOOTCAMP · LAB</text>
 <text x="48" y="112" font-size="40" font-weight="800" fill="#ffffff" font-family="Segoe UI,Helvetica,Arial,sans-serif">Conventional Commits:</text>
 <text x="48" y="160" font-size="40" font-weight="800" fill="#ffffff" font-family="Segoe UI,Helvetica,Arial,sans-serif">Release Notes From Chaos</text>
-<text x="48" y="190" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">Nobody knows what changed since the last release. Enforce commit rules</text>
-<text x="48" y="212" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">with a hook, generate the changelog from history, and compute the next</text>
-<text x="48" y="234" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">version automatically.</text>
+<text x="48" y="190" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">Nobody knows what changed since the last release. Switch on a hook</text>
+<text x="48" y="212" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">that enforces commit rules, generate the release notes from history,</text>
+<text x="48" y="234" font-size="15" fill="#e2e8f0" opacity=".92" font-family="Segoe UI,Helvetica,Arial,sans-serif">and clean up a messy branch.</text>
 <rect x="48" y="266" width="79" height="32" rx="16" fill="#ffffff" fill-opacity=".14" stroke="#fb923c" stroke-opacity=".7"/><text x="62" y="287" font-size="14" fill="#ffffff" font-family="Segoe UI,Helvetica,Arial,sans-serif">90 min</text>
 <rect x="139" y="266" width="114" height="32" rx="16" fill="#ffffff" fill-opacity=".14" stroke="#fb923c" stroke-opacity=".7"/><text x="153" y="287" font-size="14" fill="#ffffff" font-family="Segoe UI,Helvetica,Arial,sans-serif">Cost: free</text>
 <g transform="translate(750,62)">
