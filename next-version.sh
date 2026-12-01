@@ -15,7 +15,7 @@ IFS=. read -r MA MI PA <<< "$ver"          # MA=1  MI=2  PA=0   (major, minor, p
 msgs=$(git -C "$repo" log "$last"..HEAD --format='%B')
 
 # The rules, most important first. The first one that matches wins.
-# grep -qE 'pattern' <<< "$msgs"  is true when at least one line matches the pattern.
+# grep -qE 'regex' <<< "$msgs"  is true when at least one line matches the regex.
 if grep -qE '(^[a-z]+(\([a-z0-9-]+\))?!:|BREAKING CHANGE:)' <<< "$msgs"; then
   echo "$((MA+1)).0.0"                     # a breaking change: major + 1
 elif grep -qE '^feat(\(|:)' <<< "$msgs"; then

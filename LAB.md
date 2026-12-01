@@ -28,7 +28,7 @@ The fix is a **rule** for commit messages, so that a computer can read the histo
 **Time:** 90 min | **Cost:** free | **You need:** Git and bash in your Ubuntu environment
 
 > [!NOTE]
-> **No programming in this lab.** The three scripts (`hooks/commit-msg`, `changelog.sh` and `next-version.sh`) are **ready**. You switch them on, run them and read what they do. Inside them you will see patterns like `^fix(\([a-z0-9-]+\))?: ` (called *regular expressions*). Each one has a comment that says in plain words what it matches. In Part 3 you learn to read **one** of them, piece by piece, and you copy one line with two words changed. That is all the regex in this lab.
+> **No programming in this lab.** The three scripts (`hooks/commit-msg`, `changelog.sh` and `next-version.sh`) are **ready**. You switch them on, run them and read what they do. Inside them you will see lines like `^fix(\([a-z0-9-]+\))?: `. That is a **regular expression**, or **regex** for short: a pattern that describes what a piece of text looks like. Each regex in the scripts has a comment that says in plain words what it matches. In Part 3 you learn to read **one** regex, piece by piece, and you copy one line with two words changed. That is all the regex in this lab.
 
 ---
 
@@ -102,7 +102,7 @@ cd ../..
 
 `v1.2.0..HEAD` means "the commits after the tag `v1.2.0`". The last line takes you back to the lab folder (`..` is "the folder above").
 
-1. Which commits follow the pattern `type(scope): subject`? Which do not?
+1. Which commits follow the format `type(scope): subject`? Which do not?
 2. Write down, for **each** unreleased commit, what kind of change you think it is (new feature, bug fix, docs, chore...) and whether a customer would notice it.
 3. Which one would break existing users of the API? How could you tell from its message?
 4. Use the version table in "Before you start": in one sentence each, what do `feat`, `fix` and `!` mean for the version number?
@@ -115,7 +115,7 @@ cd ../..
 
 A **hook** is a script Git runs by itself at a certain moment. Git runs `commit-msg` just before saving a commit, and gives it the message. If the script says no, the commit is refused. That is how a team stops `fixed stuff` from ever entering the history.
 
-The hook is ready in `hooks/commit-msg`. Open it and read the comments: it takes the first line of the message and checks it has the shape `type(scope): subject` from the table in "Before you start".
+The hook is ready in `hooks/commit-msg`. Show it with `cat hooks/commit-msg` and read the comments: it takes the first line of the message and checks that it has the shape `type(scope): subject` from the table in "Before you start".
 
 **Try it by hand** first, from the lab folder, with a message that must fail and one that must pass:
 
@@ -136,7 +136,14 @@ exit code: 1
 
 and the second only `exit code: 0` (0 means "success" for every program).
 
-> **Predict** Before you try them: which of these will the hook accept? `Feat: capital`, `feat:no space`, `docs: fix typo`, `fix(): empty scope`. Write your guesses, then test each one the same way (change the text between the quotes).
+> **Predict** Before you try them: which of these will the hook accept? `Feat: capital`, `feat:no space`, `docs: fix typo`, `fix(): empty scope`. Write your guesses, then test each one with the first command above, changing only the text between the quotes.
+
+<details>
+<summary>Show the answer</summary>
+
+Only `docs: fix typo` is accepted. `Feat` has a capital letter, `feat:no space` has no space after the colon, and `fix()` has brackets with nothing inside.
+
+</details>
 
 **Switch it on** in the sandbox repository only (`$PWD` is the folder you are in, so Git gets the full path of your `hooks` folder):
 
@@ -183,42 +190,48 @@ You see:
 
 > **Think** `docs: update README`, `chore(deps): bump fastapi`, `wip` and `fix stuff` are not in the notes. Which two of them would be **lost** from the notes even though they may be real changes, and what does that tell you about writing good messages?
 
-**Read one pattern.** Open `changelog.sh` and find this line near the end:
+**Read one regex.** Open `changelog.sh` in the nano editor:
+
+```bash
+nano changelog.sh
+```
+
+Near the end (scroll with the arrow keys) you find this line:
 
 ```bash
 section "Features" '^feat(\([a-z0-9-]+\))?: '
 ```
 
-It means: "put every commit whose message matches the pattern under the title **Features**". The pattern is the part between the single quotes. Read it from left to right, next to a real message, `feat(api): add custom aliases`:
+It means: "put every commit whose message matches this regex under the title **Features**". The regex is the part between the single quotes. Read it from left to right, next to a real message, `feat(api): add custom aliases`:
 
-| Piece of the pattern | Means | In `feat(api): add custom aliases` |
-|----------------------|-------|-------------------------------------|
+| Piece of the regex | Means | In `feat(api): add custom aliases` |
+|--------------------|-------|-------------------------------------|
 | `^` | the line starts here | (nothing yet, it is the start) |
 | `feat` | exactly these letters | `feat` |
-| `\(` and `\)` | a real bracket (the `\` says "I mean the bracket itself") | `(` and `)` |
+| `\(` and `\)` | a real bracket character (the `\` in front says "I mean the bracket itself") | `(` and `)` |
 | `[a-z0-9-]+` | one or more lowercase letters, digits or dashes | `api` |
-| `( ... )?` | everything inside these brackets is optional | so `feat: add qr codes` matches too |
+| `(` ... `)?` | brackets **without** `\` group pieces together, and the `?` after them makes the whole group optional | the `(api)` part: it may be missing, so `feat: add qr codes` matches too |
 | `: ` | a colon and one space | `: ` |
 
-**Copy one line.** The notes have no section for documentation. Add one: near the end of `changelog.sh` there is a comment `Part 3, "Copy one line"`. Right below it, add this line. It is the Features line with `Features` changed to `Documentation` and `feat` changed to `docs`:
+**Copy one line.** The notes have no section for documentation. Add one: still in nano, go to the comment `Part 3, "Copy one line"` near the end, and type this line right below it. It is the Features line with `Features` changed to `Documentation` and `feat` changed to `docs`:
 
 ```bash
 section "Documentation" '^docs(\([a-z0-9-]+\))?: '
 ```
 
-Save, and run `./changelog.sh` again. A new section appears at the end:
+Save and close nano (`Ctrl+O`, `Enter`, `Ctrl+X`), and run `./changelog.sh` again. A new section appears at the end:
 
 ```text
 ### Documentation
 - update README
 ```
 
-> **Predict** Use the table: would `docs(api): fix a typo` appear under Documentation? And `Docs: fix a typo`?
+> **Predict** Use the table: would a commit `docs(api): fix a typo` appear under Documentation? And `Docs: fix a typo`?
 
 <details>
 <summary>Show the answer</summary>
 
-`docs(api): fix a typo` appears: the `(api)` part is optional, and it is there. `Docs: fix a typo` does not: the pattern says `docs` in lowercase, and `D` is not `d`.
+`docs(api): fix a typo` appears: the `(api)` part is optional, and it is there. `Docs: fix a typo` does not: the regex says `docs` in lowercase, and `D` is not `d`.
 
 </details>
 
@@ -237,7 +250,7 @@ Save, and run `./changelog.sh` again. A new section appears at the end:
 
 It prints `2.0.0`.
 
-> **Think** Check your Part 1 prediction. Was it right? Open `next-version.sh` and read the comments: why does the breaking rule come before the feature rule?
+> **Think** Check your Part 1 prediction. Was it right? Read its comments with `cat next-version.sh`: why does the breaking rule come before the feature rule?
 
 Then tag the release in the sandbox with the version the script printed:
 
@@ -254,7 +267,7 @@ git -C sandbox/clippy tag -a v2.0.0 -m "Release 2.0.0"
 
 `wip` and `fix stuff` are still in `main`. You never rewrite shared history, but a branch you own is yours.
 
-**Step 1.** In the sandbox, create a branch `cleaned` from `main` and look at what the two bad commits really changed (`git show` displays one commit; use the hashes from your own log):
+**Step 1.** In the sandbox, create a branch `cleaned` from `main` and look at what the two bad commits really changed (`git show` displays one commit. Use the hashes from your own log, without the `<` and `>`, for example `git show 5dd179c`):
 
 ```bash
 cd sandbox/clippy
@@ -285,7 +298,14 @@ pick a1bb1b7 fix stuff
 
 On the `wip` line and on the `fix stuff` line, change the word `pick` to `reword` (move with the arrow keys). Leave every other line exactly as it is. Save and close: `Ctrl+O`, `Enter`, `Ctrl+X`.
 
-Git now stops at each of the two commits and opens nano with the old message. Replace it with your new message, then save and close the same way. Your hook checks every new message, so a bad one is refused. At the end you see `Successfully rebased and updated refs/heads/cleaned.`
+Git now stops at each of the two commits and opens nano with the old message. Replace it with your new message, then save and close the same way. At the end you see `Successfully rebased and updated refs/heads/cleaned.`
+
+The hook checks every new message. If it refuses one, you see `Commit message rejected.` and Git pauses the rebase. Nothing is lost: fix the message, then continue:
+
+```bash
+git -c core.editor=nano commit --amend
+git -c core.editor=nano rebase --continue
+```
 
 **Step 3. Compare the two branches**, then go back to the lab folder:
 
@@ -307,6 +327,7 @@ Same number of commits, same changes, better messages, and new hashes for the re
 > | `./changelog.sh` prints `syntax error` or `unexpected EOF` | a quote is missing in the line you added | compare it with the Features line, character by character: two `"` and two `'` |
 > | a commit you expected to pass is refused | the hook found a small difference (a capital letter, no space after the colon) | read the `got:` line of the message and compare it with `expected:` |
 > | `No such file or directory` for `./verify.sh` or `./changelog.sh` | you are in the sandbox, not the lab folder | `cd ../..` |
+> | `Commit message rejected.` in the middle of the rebase | your new message does not follow the format | the two commands at the end of Step 2 (`commit --amend`, then `rebase --continue`) |
 > | the rebase stopped with `could not apply` or you are lost in it | | `git rebase --abort` puts the branch back as it was; start Step 2 again |
 > | a full-screen editor with `~` on the left (vim) | Git opened vim instead of nano | `Esc`, type `:q!`, `Enter`, and use the `-c core.editor=nano` command above |
 
@@ -322,10 +343,12 @@ From the lab folder, after Part 5 (the sandbox must be on the `cleaned` branch, 
 
 It tries the hook with 15 good and bad messages, runs the scripts, and checks your `cleaned` branch. Each line starts with `PASS` or `FAIL`. It must end with **ALL CHECKS PASSED (25/25)**. The `INFO` lines are extras (your Documentation section from Part 3, and what `next-version.sh` computes): they never make it fail.
 
-If a `FAIL` line mentions `cleaned`, go back to Part 5. Then commit and push `verify.txt`:
+If a `FAIL` line mentions `cleaned`, go back to Part 5. If another line fails, a script was changed by accident: `git diff` shows what changed.
+
+Then commit and push `verify.txt` (and `changelog.sh`, if you added the Documentation line):
 
 ```bash
-git add verify.txt
+git add verify.txt changelog.sh
 git commit -m "docs: verify output"
 git push
 ```

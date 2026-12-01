@@ -16,8 +16,8 @@ case "$first" in
   Merge\ *|Revert\ *) exit 0 ;;
 esac
 
-# The rule. It is a "regular expression": a pattern that describes text. You do not need to write one in this lab.
-# In plain words, this pattern says:
+# The rule. It is a "regular expression" (regex): a pattern that describes text. You do not need to write one.
+# In plain words, this regex says:
 #   a type (one of the words below), then an optional scope in brackets like (api),
 #   then an optional ! (a breaking change), then a colon and ONE space, then 3 to 72 characters of subject.
 types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'

@@ -9,7 +9,7 @@ repo="${1:-$(dirname "$0")/sandbox/clippy}"
 last=$(git -C "$repo" describe --tags --abbrev=0)
 log=$(git -C "$repo" log "$last"..HEAD --format='%s')
 
-# section TITLE PATTERN: prints the commits whose subject matches PATTERN as a list under "### TITLE",
+# section TITLE REGEX: prints the commits whose subject matches REGEX as a list under "### TITLE",
 # without the "type(scope): " prefix. A section with no matching commit is not printed at all.
 section() {
   local lines
@@ -33,4 +33,4 @@ section "Bug Fixes" '^fix(\([a-z0-9-]+\))?: '
 
 # Part 3, "Copy one line": add your Documentation line right below this comment.
 
-# Commits that match none of the patterns above (chore, wip, fix stuff...) are left out.
+# Commits that match none of the regexes above (chore, wip, fix stuff...) are left out.
