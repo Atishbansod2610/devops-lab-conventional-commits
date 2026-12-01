@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints Markdown release notes for the commits since the last tag.
-# This script is READY: you do not need to change it. Run it with ./changelog.sh (Part 3 of the lab).
+# This script is READY. Run it with ./changelog.sh. In Part 3 you add one line to it, near the end.
 # Usage: ./changelog.sh [path to a repository]     (default: sandbox/clippy)
 set -euo pipefail
 repo="${1:-$(dirname "$0")/sandbox/clippy}"
@@ -31,4 +31,6 @@ section "Features" '^feat(\([a-z0-9-]+\))?: '
 # fix, an optional scope, then ": "
 section "Bug Fixes" '^fix(\([a-z0-9-]+\))?: '
 
-# docs, chore, wip and unstructured messages match none of the patterns above, so they are left out.
+# Part 3, "Copy one line": add your Documentation line right below this comment.
+
+# Commits that match none of the patterns above (chore, wip, fix stuff...) are left out.

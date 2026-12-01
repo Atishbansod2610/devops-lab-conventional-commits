@@ -29,6 +29,7 @@ check "lists the bug fixes"                              bash -c "grep -q 'handl
 check "has a BREAKING section with the renamed fields"   bash -c "grep -qi 'breaking' <<< \"$out\" && grep -q 'rename fields' <<< \"$out\""
 check "leaves out chore, wip and unstructured commits"   bash -c "! grep -qE 'bump fastapi|^.*wip|fix stuff' <<< \"$out\""
 check "only contains commits since the last tag (not v1.0.0 era)" bash -c "! grep -q 'reject urls without scheme' <<< \"$out\""
+info "(Part 3, copy one line) a Documentation section lists update README" bash -c "grep -q '^### Documentation' <<< \"$out\" && grep -q 'update README' <<< \"$out\""
 
 echo "== next-version.sh (ready-made, shown for information: INFO lines never fail) =="
 info "seeded history (breaking change) gives 2.0.0"     test "$(./next-version.sh 2>/dev/null | tail -1 | tr -d '[:space:]')" = 2.0.0

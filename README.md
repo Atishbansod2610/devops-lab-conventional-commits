@@ -20,7 +20,7 @@
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
-**In short:** a messy Git history makes release notes impossible to write. You switch on a ready-made script that refuses bad commit messages, generate release notes from the history with another ready-made script, and clean up two bad commits yourself.
+**In short:** a messy Git history makes release notes impossible to write. You switch on a ready-made script that refuses bad commit messages, generate release notes with another ready-made script (and add one line to it), and clean up two bad commits yourself.
 
 | You start with | You finish with |
 |----------------|-----------------|
@@ -51,7 +51,7 @@ The fix is a **rule** for commit messages, so that a computer can read the histo
 **Time:** 90 min | **Cost:** free | **You need:** Git and bash in your Ubuntu environment
 
 > [!NOTE]
-> **No programming in this lab.** The three scripts (`hooks/commit-msg`, `changelog.sh` and `next-version.sh`) are **ready**. You switch them on, run them and read what they do. Inside them you will see patterns like `^fix(\([a-z0-9-]+\))?: ` (called *regular expressions*). You do not need to understand them: each one has a comment that says in plain words what it matches.
+> **No programming in this lab.** The three scripts (`hooks/commit-msg`, `changelog.sh` and `next-version.sh`) are **ready**. You switch them on, run them and read what they do. Inside them you will see patterns like `^fix(\([a-z0-9-]+\))?: ` (called *regular expressions*). Each one has a comment that says in plain words what it matches. In Part 3 you learn to read **one** of them, piece by piece, and you copy one line with two words changed. That is all the regex in this lab.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -210,10 +210,48 @@ You see:
 - handle empty url
 ```
 
-Now open `changelog.sh` and find the three `section` lines near the end. Each has a comment above it that says which commits it collects.
+> [!NOTE]
+> **Think** `docs: update README`, `chore(deps): bump fastapi`, `wip` and `fix stuff` are not in the notes. Which two of them would be **lost** from the notes even though they may be real changes, and what does that tell you about writing good messages?
+
+**Read one pattern.** Open `changelog.sh` and find this line near the end:
+
+```bash
+section "Features" '^feat(\([a-z0-9-]+\))?: '
+```
+
+It means: "put every commit whose message matches the pattern under the title **Features**". The pattern is the part between the single quotes. Read it from left to right, next to a real message, `feat(api): add custom aliases`:
+
+| Piece of the pattern | Means | In `feat(api): add custom aliases` |
+|----------------------|-------|-------------------------------------|
+| `^` | the line starts here | (nothing yet, it is the start) |
+| `feat` | exactly these letters | `feat` |
+| `\(` and `\)` | a real bracket (the `\` says "I mean the bracket itself") | `(` and `)` |
+| `[a-z0-9-]+` | one or more lowercase letters, digits or dashes | `api` |
+| `( ... )?` | everything inside these brackets is optional | so `feat: add qr codes` matches too |
+| `: ` | a colon and one space | `: ` |
+
+**Copy one line.** The notes have no section for documentation. Add one: near the end of `changelog.sh` there is a comment `Part 3, "Copy one line"`. Right below it, add this line. It is the Features line with `Features` changed to `Documentation` and `feat` changed to `docs`:
+
+```bash
+section "Documentation" '^docs(\([a-z0-9-]+\))?: '
+```
+
+Save, and run `./changelog.sh` again. A new section appears at the end:
+
+```text
+### Documentation
+- update README
+```
 
 > [!NOTE]
-> **Think** `docs: update README`, `chore(deps): bump fastapi`, `wip` and `fix stuff` are not in the notes. Why is each one left out? Which two of them would be **lost** from the notes even though they may matter to a customer, and what does that tell you about writing good messages?
+> **Predict** Use the table: would `docs(api): fix a typo` appear under Documentation? And `Docs: fix a typo`?
+
+<details>
+<summary>Show the answer</summary>
+
+`docs(api): fix a typo` appears: the `(api)` part is optional, and it is there. `Docs: fix a typo` does not: the pattern says `docs` in lowercase, and `D` is not `d`.
+
+</details>
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -300,6 +338,7 @@ Same number of commits, same changes, better messages, and new hashes for the re
 > | You see | It means | Do this |
 > |---------|----------|---------|
 > | `Permission denied` when you run a script | it is not executable | `chmod +x hooks/commit-msg changelog.sh next-version.sh` |
+> | `./changelog.sh` prints `syntax error` or `unexpected EOF` | a quote is missing in the line you added | compare it with the Features line, character by character: two `"` and two `'` |
 > | a commit you expected to pass is refused | the hook found a small difference (a capital letter, no space after the colon) | read the `got:` line of the message and compare it with `expected:` |
 > | `No such file or directory` for `./verify.sh` or `./changelog.sh` | you are in the sandbox, not the lab folder | `cd ../..` |
 > | the rebase stopped with `could not apply` or you are lost in it | | `git rebase --abort` puts the branch back as it was; start Step 2 again |
@@ -317,7 +356,7 @@ From the lab folder, after Part 5 (the sandbox must be on the `cleaned` branch, 
 ./verify.sh | tee verify.txt
 ```
 
-It tries the hook with 15 good and bad messages, runs the scripts, and checks your `cleaned` branch. Each line starts with `PASS` or `FAIL`. It must end with **ALL CHECKS PASSED (25/25)**. The `INFO` lines show what `next-version.sh` computes and never make it fail.
+It tries the hook with 15 good and bad messages, runs the scripts, and checks your `cleaned` branch. Each line starts with `PASS` or `FAIL`. It must end with **ALL CHECKS PASSED (25/25)**. The `INFO` lines are extras (your Documentation section from Part 3, and what `next-version.sh` computes): they never make it fail.
 
 If a `FAIL` line mentions `cleaned`, go back to Part 5. Then commit and push `verify.txt`:
 
