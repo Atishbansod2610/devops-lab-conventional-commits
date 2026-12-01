@@ -328,6 +328,8 @@ pick 5dd179c wip
 pick a1bb1b7 fix stuff
 ```
 
+Newer versions of Git (for example on Ubuntu 26.04) put a `#` before each message, like `pick 5dd179c # wip`. That is the same list; leave the `#` where it is.
+
 On the `wip` line and on the `fix stuff` line, change the word `pick` to `reword` (move with the arrow keys). Leave every other line exactly as it is. Save and close: `Ctrl+O`, `Enter`, `Ctrl+X`.
 
 Git now stops at each of the two commits and opens nano with the old message. Replace it with your new message, then save and close the same way. At the end you see `Successfully rebased and updated refs/heads/cleaned.`
