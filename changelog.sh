@@ -32,5 +32,5 @@ section "Features" '^feat(\([a-z0-9-]+\))?: '
 section "Bug Fixes" '^fix(\([a-z0-9-]+\))?: '
 
 # Part 3, "Copy one line": add your Documentation line right below this comment.
-
+section "Documentation" '^docs(\([a-z0-9-]+\))?: '
 # Commits that match none of the regexes above (chore, wip, fix stuff...) are left out.
